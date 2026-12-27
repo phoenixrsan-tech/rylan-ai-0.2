@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rylan AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo">R</div>
+            <div>
+                <h1>RYLAN AI</h1>
+                <p>Your personal AI assistant</p>
+            </div>
+        </header>
+
+        <main id="chat">
+            <div class="message bot">
+                Hello! I'm Rylan. What would you like to talk about?
+            </div>
+        </main>
+
+        <form id="chat-form">
+            <input id="message" type="text"
+                placeholder="Message Rylan..." autocomplete="off" required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("message");
+        const chat = document.getElementById("chat");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, "user");
+            input.value = "";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({message})
+                });
+
+                const data = await response.json();
+                addMessage(data.reply, "bot");
+            } catch (error) {
+                addMessage("Couldn't connect to Rylan.", "bot");
+            }
+        });
+
+        function addMessage(text, sender) {
+            const bubble = document.createElement("div");
+            bubble.className = "message " + sender;
+            bubble.textContent = text;
+            chat.appendChild(bubble);
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
