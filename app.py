@@ -1,7 +1,9 @@
 
+
 from flask import Flask, render_template, request, jsonify
 from memory import search_memory
 from knowledge import explain_word
+from learning import learn_sentence, generate_sentence
 
 app = Flask(__name__)
 
@@ -28,7 +30,7 @@ def respond(message):
             if meaning:
                 return meaning
 
-    return "I don't know that yet. I'm still learning!"
+    return generate_sentence(message)
 
 
 @app.route("/")
@@ -44,7 +46,9 @@ def chat():
     if not message:
         return jsonify({"reply": "Please enter a message."})
 
+    learn_sentence(message)
     reply = respond(message)
+
     return jsonify({"reply": reply})
 
 
