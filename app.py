@@ -1,9 +1,9 @@
 
-
 from flask import Flask, render_template, request, jsonify
 from memory import search_memory
 from knowledge import explain_word
 from learning import learn_sentence, generate_sentence
+from chat_filter import is_safe, filter_message
 
 app = Flask(__name__)
 
@@ -46,8 +46,17 @@ def chat():
     if not message:
         return jsonify({"reply": "Please enter a message."})
 
+    # Check incoming messages before learning
+    if not is_safe(message):
+        return jsonify({
+            "reply": "Let's keep the conversation respectful."
+        })
+
     learn_sentence(message)
+
+    # Check outgoing responses too
     reply = respond(message)
+    reply = filter_message(reply)
 
     return jsonify({"reply": reply})
 
