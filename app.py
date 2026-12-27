@@ -1,4 +1,4 @@
-
+from neural_brain import generate
 from flask import Flask, render_template, request, jsonify
 from memory import search_memory
 from knowledge import explain_word
@@ -6,6 +6,7 @@ from learning import learn_sentence, generate_sentence
 from chat_filter import is_safe, filter_message
 
 app = Flask(__name__)
+
 
 
 def respond(message):
@@ -30,7 +31,8 @@ def respond(message):
             if meaning:
                 return meaning
 
-    return generate_sentence(message)
+    return generate(message)
+
 
 
 @app.route("/")
